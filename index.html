@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedOS - AI 병원 장비 의사결정 에이전트</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="#" class="logo" onclick="navigate('ai'); return false;">
+        <div class="logo-icon">+</div>
+        Med<span>OS</span>
+      </a>
+      <nav class="nav">
+        <button class="nav-btn" id="nav-ai" onclick="navigate('ai')">MedOS AI</button>
+        <button class="nav-btn active" id="nav-input" onclick="navigate('input')">나의 장비</button>
+        <button class="nav-btn" id="nav-dashboard" onclick="navigate('dashboard')">대시보드</button>
+        <button class="nav-btn" id="nav-report" onclick="navigate('report')">AI 리포트</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- ═══ MEDOS AI CHATBOT VIEW ═══ -->
+    <div class="view" id="view-ai">
+      <div class="chat-container">
+        <div class="chat-header-bar">
+          <div class="chat-header-avatar">🤖</div>
+          <div class="chat-header-info">
+            <div class="chat-header-name">MedOS AI 컨설턴트</div>
+            <div class="chat-header-status"><span class="chat-header-dot"></span> 온라인 · 대화형 장비 컨설팅</div>
+          </div>
+        </div>
+        <div id="chat-scroll-wrap" style="flex:1; overflow-y:auto;">
+          <div id="chat-messages" style="padding:24px; display:flex; flex-direction:column; gap:16px;"></div>
+          <div id="chat-options-area" style="display:none; padding:12px 24px;"></div>
+        </div>
+        <div id="chat-input-area" style="display:none; padding:12px 24px; border-top:1px solid var(--gray-100); background:var(--gray-50);"></div>
+      </div>
+    </div>
+
+    <!-- ═══ MY EQUIPMENT VIEW ═══ -->
+    <div class="view active" id="view-input">
+      <h1 class="page-title">나의 장비</h1>
+      <p class="page-subtitle">보유 장비를 관리하고, 도면에서 실별로 장비를 배치하세요.</p>
+
+      <!-- Floor Plan Section -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏗 병원 도면 · 실별 장비 배치</div>
+        </div>
+        <div id="floorplan-section"></div>
+      </div>
+
+      <!-- Search & Add -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">장비 추가</div>
+          <button class="btn btn-outline btn-sm" onclick="loadSampleDataAction()">샘플 데이터</button>
+        </div>
+        <div class="eq-search-bar">
+          <input type="text" class="eq-search-input" id="eq-search" placeholder="장비명, 제조사, 모델명으로 검색..." oninput="handleEquipmentSearch(this.value)">
+        </div>
+
+        <!-- Department Filter -->
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;" id="dept-filter-btns">
+          <button class="chat-quick-btn" style="font-size:12px;" onclick="filterByDept(null)" id="dept-all-btn">전체</button>
+        </div>
+
+        <!-- Search Results -->
+        <div id="eq-search-results" style="display:none;">
+          <div class="eq-result-list" id="eq-results-list"></div>
+        </div>
+
+        <!-- Category Browse -->
+        <div id="eq-category-browse">
+          <div style="font-size:13px;color:var(--gray-500);margin-bottom:12px;">진료과를 선택하면 카테고리별로 장비를 찾을 수 있습니다.</div>
+        </div>
+      </div>
+
+      <!-- Equipment List -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">보유 장비 (<span id="equipment-count">0</span>대)</div>
+          <button class="btn btn-danger btn-sm" onclick="clearAllEquipment()">전체 삭제</button>
+        </div>
+        <div class="equipment-list" id="equipment-list"></div>
+      </div>
+
+      <div style="text-align:center;margin-top:24px;display:flex;gap:12px;justify-content:center;">
+        <button class="btn btn-outline" onclick="navigate('ai')" style="padding:14px 28px;">
+          🤖 AI 컨설팅 시작
+        </button>
+        <button class="btn btn-primary" onclick="navigate('dashboard')" style="padding:14px 28px;">
+          📊 분석 시작하기
+        </button>
+      </div>
+    </div>
+
+    <!-- ═══ DASHBOARD VIEW ═══ -->
+    <div class="view" id="view-dashboard">
+      <h1 class="page-title">장비 대시보드</h1>
+      <p class="page-subtitle">전체 장비의 ROI, 활용도, 상태를 한눈에 확인하세요.</p>
+      <div id="dashboard-content"></div>
+    </div>
+
+    <!-- ═══ REPORT VIEW ═══ -->
+    <div class="view" id="view-report">
+      <h1 class="page-title">AI 분석 리포트</h1>
+      <p class="page-subtitle">MedOS AI가 각 장비별 심층 분석과 실행 가능한 추천을 제공합니다.</p>
+      <div id="report-content"></div>
+    </div>
+
+  </main>
+
+  <!-- Add Equipment Modal -->
+  <div class="eq-add-modal" id="add-eq-modal" style="display:none;" onclick="if(event.target===this)closeAddModal()">
+    <div class="eq-add-modal-inner" id="add-eq-modal-inner"></div>
+  </div>
+
+  <script src="js/calculator.js"></script>
+  <script src="js/equipmentDB.js"></script>
+  <script src="js/sampleData.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/floorplan.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
